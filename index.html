@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taller de Consumo de APIs JS - Programación Web 2</title>
+  <!-- Fuente Google Fonts: Outfit e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Iconos Lucide / FontAwesome via CDN FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ENCABEZADO Y HEADER PRINCIPAL -->
+  <header class="main-header">
+    <div class="header-container">
+      <div class="brand">
+        <span class="badge-tag">JS Async / Fetch / API</span>
+        <h1>Taller de Consumo de APIs</h1>
+        <p class="subtitle">Programación Web 2 &bull; Prof. Jossy Tello</p>
+      </div>
+      <div class="header-stats">
+        <div class="stat-pill"><i class="fa-solid fa-code"></i> Vanilla JS</div>
+        <div class="stat-pill"><i class="fa-solid fa-bolt"></i> Async / Await</div>
+        <div class="stat-pill"><i class="fa-solid fa-cloud-arrow-down"></i> REST APIs</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVEGACIÓN POR PESTAÑAS (EJERCICIOS) -->
+  <nav class="tabs-nav">
+    <div class="tabs-container">
+      <button class="tab-btn active" data-tab="tab-galeria">
+        <i class="fa-solid fa-images"></i>
+        <span>Ejercicio 1: Galería</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-clima">
+        <i class="fa-solid fa-cloud-sun"></i>
+        <span>Ejercicio 2: Clima</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-pokedex">
+        <i class="fa-solid fa-circle-dot"></i>
+        <span>Ejercicio 3: Pokédex</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-guia">
+        <i class="fa-solid fa-book-open"></i>
+        <span>Guía y Explicación</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="content-container">
+
+    <!-- ======================================================= -->
+    <!-- EJERCICIO 1: GALERÍA DE IMÁGENES (JSONPlaceholder)      -->
+    <!-- ======================================================= -->
+    <section id="tab-galeria" class="tab-content active">
+      <div class="section-intro">
+        <h2><i class="fa-solid fa-images"></i> Ejercicio 1: Galería de Fotos</h2>
+        <p>Consumo de datos en formato JSON desde <code>jsonplaceholder.typicode.com/photos</code> usando <code>async/await</code> y renderizado dinámico de tarjetas en el DOM.</p>
+      </div>
+
+      <!-- Filtros y Controles -->
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="limit-select"><i class="fa-solid fa-list-ol"></i> Cantidad de fotos:</label>
+          <select id="limit-select" class="custom-select">
+            <option value="10" selected>10 fotos (Mínimo requerido)</option>
+            <option value="16">16 fotos</option>
+            <option value="24">24 fotos</option>
+            <option value="50">50 fotos</option>
+          </select>
+        </div>
+        <button id="btn-reload-galeria" class="btn btn-primary">
+          <i class="fa-solid fa-rotate-right"></i> Recargar Galería
+        </button>
+      </div>
+
+      <!-- Estado de Carga / Spinner -->
+      <div id="galeria-loader" class="loader-box hidden">
+        <div class="spinner"></div>
+        <p>Cargando imágenes desde JSONPlaceholder...</p>
+      </div>
+
+      <!-- Mensaje de Error -->
+      <div id="galeria-error" class="error-box hidden"></div>
+
+      <!-- Grilla de Imágenes -->
+      <div id="galeria-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- EJERCICIO 2: CONSUMIR API DE OPENWEATHERMAP            -->
+    <!-- ======================================================= -->
+    <section id="tab-clima" class="tab-content">
+      <div class="section-intro">
+        <h2><i class="fa-solid fa-cloud-sun"></i> Ejercicio 2: App del Clima</h2>
+        <p>Buscador de ciudades que consulta el clima actual utilizando la API de <strong>OpenWeatherMap</strong> (con opción de API Key propia o servidor de demostración activa).</p>
+      </div>
+
+      <div class="weather-layout">
+        <!-- Panel de Búsqueda -->
+        <div class="search-card">
+          <h3><i class="fa-solid fa-magnifying-glass"></i> Buscar Ciudad</h3>
+          
+          <form id="weather-form" class="weather-form">
+            <div class="form-group">
+              <label for="city-input">Nombre de la ciudad:</label>
+
+                <input type="text" id="city-input" placeholder="Ej: Bogotá, Madrid, Tokyo..." required>
+                <button type="submit" class="btn btn-accent"><i class="fa-solid fa-search"></i> Buscar</button>
+
+            </div>
+
+            <!-- Configuración opcional de API Key -->
+            <div class="form-accordion">
+              <details>
+                <summary><i class="fa-solid fa-key"></i> ¿Tienes una API Key de OpenWeatherMap? (Opcional)</summary>
+                <div class="accordion-body">
+                  <p class="small-text">Si ingresas tu propia Key se usará directamente OpenWeatherMap. Si la dejas en blanco, la app usará automáticamente la API pública meteorológica de respaldo.</p>
+                  <input type="text" id="apikey-input" placeholder="Pega tu OpenWeatherMap API Key aquí">
+                </div>
+              </details>
+            </div>
+          </form>
+
+          <!-- Ciudades sugeridas rápidas -->
+          <div class="quick-cities">
+            <span>Ciudades rápidas:</span>
+            <button class="chip-btn" data-city="Bogota">Bogotá</button>
+            <button class="chip-btn" data-city="Madrid">Madrid</button>
+            <button class="chip-btn" data-city="New York">New York</button>
+            <button class="chip-btn" data-city="Tokyo">Tokyo</button>
+            <button class="chip-btn" data-city="Buenos Aires">Buenos Aires</button>
+          </div>
+        </div>
+
+        <!-- Panel de Resultados del Clima -->
+        <div class="weather-result-card">
+          <!-- State Vacio -->
+          <div id="weather-placeholder" class="placeholder-state">
+            <i class="fa-solid fa-cloud-sun-rain placeholder-icon"></i>
+            <h3>Ingresa una ciudad para ver el clima</h3>
+            <p>Escribe el nombre de cualquier ciudad del mundo arriba y presiona buscar.</p>
+          </div>
+
+          <!-- Spinner Clima -->
+          <div id="weather-loader" class="loader-box hidden">
+            <div class="spinner"></div>
+            <p>Consultando pronóstico del tiempo...</p>
+          </div>
+
+          <!-- Error Clima -->
+          <div id="weather-error" class="error-box hidden"></div>
+
+          <!-- Tarjeta de Clima Renderizada -->
+          <div id="weather-data" class="weather-details hidden">
+            <div class="weather-header">
+              <div>
+                <h3 id="w-city">Ciudad, País</h3>
+                <p id="w-description">Estado del tiempo</p>
+              </div>
+              <img id="w-icon" src="" alt="Icono clima" class="weather-main-icon">
+            </div>
+
+            <div class="weather-main-temp">
+              <span id="w-temp">--</span><span class="unit">°C</span>
+            </div>
+
+            <div class="weather-metrics-grid">
+              <div class="metric-item">
+                <i class="fa-solid fa-temperature-half"></i>
+                <div class="metric-info">
+                  <span class="metric-label">Sensación Térmica</span>
+                  <span id="w-feels-like" class="metric-value">-- °C</span>
+                </div>
+              </div>
+
+              <div class="metric-item">
+                <i class="fa-solid fa-droplet"></i>
+                <div class="metric-info">
+                  <span class="metric-label">Humedad</span>
+                  <span id="w-humidity" class="metric-value">-- %</span>
+                </div>
+              </div>
+
+              <div class="metric-item">
+                <i class="fa-solid fa-wind"></i>
+                <div class="metric-info">
+                  <span class="metric-label">Viento</span>
+                  <span id="w-wind" class="metric-value">-- km/h</span>
+                </div>
+              </div>
+
+              <div class="metric-item">
+                <i class="fa-solid fa-arrows-up-down"></i>
+                <div class="metric-info">
+                  <span class="metric-label">Min / Max</span>
+                  <span id="w-temp-minmax" class="metric-value">-- / -- °C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- EJERCICIO 3: CONSUMIR API DE POKEAPI (POKÉDEX)         -->
+    <!-- ======================================================= -->
+    <section id="tab-pokedex" class="tab-content">
+      <div class="section-intro">
+        <h2><i class="fa-solid fa-circle-dot"></i> Ejercicio 3: Pokédex (PokéAPI)</h2>
+        <p>Buscador de Pokémon en tiempo real que recupera sprites oficiales, estadísticas, tipos y habilidades desde <code>pokeapi.co/api/v2/pokemon</code>.</p>
+      </div>
+
+      <div class="pokedex-container">
+        <!-- Barra de búsqueda PokéAPI -->
+        <div class="pokedex-search-bar">
+          <div class="input-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="poke-input" placeholder="Escribe el nombre o número de un Pokémon (ej: Pikachu, 6, Mewtwo)...">
+          </div>
+          <button id="btn-poke-search" class="btn btn-danger">
+            <i class="fa-solid fa-search"></i> Buscar Pokémon
+          </button>
+          <button id="btn-poke-random" class="btn btn-secondary">
+            <i class="fa-solid fa-dice"></i> Aleatorio
+          </button>
+        </div>
+
+        <!-- Chips de acceso rápido -->
+        <div class="quick-pokemon">
+          <span>Destacados:</span>
+          <button class="poke-chip" data-poke="pikachu">⚡ Pikachu</button>
+          <button class="poke-chip" data-poke="charizard">🔥 Charizard</button>
+          <button class="poke-chip" data-poke="gengar">👻 Gengar</button>
+          <button class="poke-chip" data-poke="mewtwo">🔮 Mewtwo</button>
+          <button class="poke-chip" data-poke="lucario">🥊 Lucario</button>
+          <button class="poke-chip" data-poke="greninja">🐸 Greninja</button>
+        </div>
+
+        <!-- Estado de Carga -->
+        <div id="poke-loader" class="loader-box hidden">
+          <div class="spinner spinner-red"></div>
+          <p>Consultando la base de datos de PokéAPI...</p>
+        </div>
+
+        <!-- Error Pokédex -->
+        <div id="poke-error" class="error-box hidden"></div>
+
+        <!-- Visualización de la Tarjeta Pokédex -->
+        <div id="poke-card-container" class="pokedex-card-wrapper hidden">
+          <div class="poke-card" id="poke-card-element">
+            <!-- Header de la tarjeta -->
+            <div class="poke-card-header">
+              <span id="poke-id" class="poke-number">#000</span>
+              <h3 id="poke-name" class="poke-title">Nombre Pokémon</h3>
+            </div>
+
+            <div class="poke-body-grid">
+              <!-- Imagen Sprite HD -->
+              <div class="poke-image-container">
+                <div class="poke-glow"></div>
+                <img id="poke-img" src="" alt="Imagen de Pokémon" class="poke-sprite">
+              </div>
+
+              <!-- Detalles e Información -->
+              <div class="poke-details">
+                <!-- Badges de Tipos -->
+                <div class="poke-section">
+                  <span class="detail-label">Tipos:</span>
+                  <div id="poke-types" class="types-badges"></div>
+                </div>
+
+                <!-- Altura y Peso -->
+                <div class="poke-stats-meta">
+                  <div class="meta-box">
+                    <span class="meta-title"><i class="fa-solid fa-ruler-vertical"></i> Altura</span>
+                    <span id="poke-height" class="meta-value">0.0 m</span>
+                  </div>
+                  <div class="meta-box">
+                    <span class="meta-title"><i class="fa-solid fa-weight-hanging"></i> Peso</span>
+                    <span id="poke-weight" class="meta-value">0.0 kg</span>
+                  </div>
+                </div>
+
+                <!-- Habilidades -->
+                <div class="poke-section">
+                  <span class="detail-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Habilidades:</span>
+                  <div id="poke-abilities" class="abilities-list"></div>
+                </div>
+
+                <!-- Estadísticas de combate (Progress Bars) -->
+                <div class="poke-section">
+                  <span class="detail-label"><i class="fa-solid fa-chart-simple"></i> Estadísticas Base:</span>
+                  <div id="poke-stats-bars" class="stats-bars-container">
+                    <!-- Generado dinámicamente con JavaScript -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 4: GUÍA Y EXPLICACIÓN PASO A PASO DEL CÓDIGO       -->
+    <!-- ======================================================= -->
+    <section id="tab-guia" class="tab-content">
+      <div class="section-intro">
+        <h2><i class="fa-solid fa-graduation-cap"></i> Explicación Teórica y Paso a Paso</h2>
+        <p>Aprende cómo funciona el consumo de APIs en JavaScript moderno con <strong>Promises</strong>, <strong>async/await</strong> y la API nativa <strong>fetch()</strong>.</p>
+      </div>
+
+      <div class="guide-grid">
+        <article class="guide-card">
+          <div class="guide-header">
+            <span class="step-num">1</span>
+            <h3>¿Qué es una API REST y JSON?</h3>
+          </div>
+          <p>Una <strong>API</strong> (Application Programming Interface) permite que nuestro cliente (navegador web) pida datos a un servidor remoto. El servidor responde en formato <strong>JSON</strong> (JavaScript Object Notation), un formato de texto estructurado equivalente a objetos y arreglos en JS.</p>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-header">
+            <span class="step-num">2</span>
+            <h3>La función <code>fetch()</code></h3>
+          </div>
+          <p>Es la herramienta nativa del navegador para enviar peticiones HTTP (GET, POST, etc.). <code>fetch(url)</code> devuelve una <strong>Promesa</strong> (Promise) que representa una operación asíncrona que se completará en el futuro.</p>
+          <pre><code>// Ejemplo básico:
+fetch('https://api.ejemplo.com/datos')
+  .then(response => response.json())
+  .then(data => console.log(data));</code></pre>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-header">
+            <span class="step-num">3</span>
+            <h3>Sintaxis <code>async</code> / <code>await</code></h3>
+          </div>
+          <p>Es la forma moderna y legible de trabajar con promesas. Al marcar una función como <code>async</code>, podemos usar la palabra clave <code>await</code> para esperar a que la promesa responda sin bloquear la ejecución de la página web.</p>
+          <pre><code>async function obtenerDatos() {
+  const respuesta = await fetch('https://api.ejemplo.com/datos');
+  const datos = await respuesta.json(); // convierte JSON a Objeto JS
+  return datos;
+}</code></pre>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-header">
+            <span class="step-num">4</span>
+            <h3>Manejo de Errores con <code>try...catch</code></h3>
+          </div>
+          <p>Las peticiones HTTP pueden fallar (sin internet, servidor caído, URL equivocada, recurso no encontrado 404). Usamos bloques <code>try { ... } catch(error) { ... }</code> para capturar cualquier falla de manera segura.</p>
+          <pre><code>try {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Recurso no encontrado (404)');
+  const data = await res.json();
+} catch (error) {
+  console.error("Ocurrió un error:", error.message);
+}</code></pre>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL LIGHTBOX PARA EL EJERCICIO 1 (AMPLIAR FOTO) -->
+  <div id="image-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <button id="modal-close" class="modal-close-btn">&times;</button>
+      <img id="modal-img" src="" alt="Foto ampliada">
+      <div class="modal-info">
+        <h4 id="modal-title">Título de la foto</h4>
+        <div class="modal-meta">
+          <span><i class="fa-solid fa-hashtag"></i> ID Foto: <strong id="modal-id">--</strong></span>
+          <span><i class="fa-solid fa-folder"></i> Álbum ID: <strong id="modal-album">--</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="main-footer">
+    <p>Desarrollado para el <strong>Taller de Consumo de APIs en JS</strong> &bull; Programación Web 2</p>
+    <p class="tech-stack">Construido con HTML5, CSS3 Vanilla y JavaScript Async/Await</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
